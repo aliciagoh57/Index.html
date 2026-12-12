@@ -9,7 +9,6 @@
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -36,12 +35,7 @@ text-align:center;
 box-shadow:0 4px 12px rgba(0,0,0,.08);
 }
 
-.header h1{
-margin:0;
-font-size:23px;
-letter-spacing:.4px;
-}
-
+.header h1{margin:0;font-size:23px;letter-spacing:.4px}
 .header p{margin:7px 0 0;font-size:14px}
 
 .system-status{
@@ -115,6 +109,7 @@ border-bottom:1px solid #E0F2F1;
 
 .officer-row:last-child{border-bottom:none}
 .officer-label{font-size:12px;color:#78909C}
+
 .officer-value{
 font-size:14px;
 font-weight:bold;
@@ -168,12 +163,23 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .clear-btn{background:#B3261E;color:white}
 .save-btn{background:#00796B;color:white}
 
+.remove-btn{
+background:#B3261E;
+color:white;
+padding:7px 10px;
+border-radius:8px;
+font-size:11px;
+font-weight:bold;
+}
+
+.remove-btn:hover{background:#8E1B15}
+
 .table-wrapper{overflow-x:auto;margin-top:15px}
 
 table{
 width:100%;
 border-collapse:collapse;
-min-width:900px;
+min-width:950px;
 }
 
 th{
@@ -194,6 +200,7 @@ white-space:nowrap;
 
 .status-valid{color:#00796B;font-weight:bold}
 .status-expired{color:#B3261E;font-weight:bold}
+.action-cell{text-align:center}
 
 .empty-message{
 text-align:center;
@@ -239,37 +246,29 @@ body{padding:10px}
 
 <div id="reader"></div>
 
-<div id="message" class="message">
-Connecting to Firebase...
-</div>
+<div id="message" class="message">Connecting to Firebase...</div>
 
 <div id="officerCard" class="officer-card">
-
 <div class="officer-row">
 <div class="officer-label">Name</div>
 <div id="displayName" class="officer-value"></div>
 </div>
-
 <div class="officer-row">
 <div class="officer-label">Rank</div>
 <div id="displayRank" class="officer-value"></div>
 </div>
-
 <div class="officer-row">
 <div class="officer-label">Employee ID</div>
 <div id="displayEmployeeID" class="officer-value"></div>
 </div>
-
 <div class="officer-row">
 <div class="officer-label">Pass ID</div>
 <div id="displayPassID" class="officer-value"></div>
 </div>
-
 <div class="officer-row">
 <div class="officer-label">PRD Expiry</div>
 <div id="displayExpiry" class="officer-value"></div>
 </div>
-
 </div>
 </div>
 
@@ -277,7 +276,6 @@ Connecting to Firebase...
 <div class="card-title">Daily Collection List</div>
 
 <div class="controls">
-
 <input type="date" id="dateFilter" onchange="renderRecords()">
 
 <input
@@ -297,7 +295,6 @@ Clear All Records
 <button class="save-btn" id="saveImageButton" onclick="saveHDImage()">
 Save HD Image
 </button>
-
 </div>
 
 <div class="table-wrapper">
@@ -313,6 +310,7 @@ Save HD Image
 <th>Date</th>
 <th>Time</th>
 <th>Status</th>
+<th>Action</th>
 </tr>
 </thead>
 <tbody id="recordTableBody"></tbody>
@@ -325,16 +323,14 @@ No PRD collection record for this date.
 </div>
 
 <div class="footer">
-Internal PRD Collection System | Version 2.1
+Internal PRD Collection System | Version 2.3
 </div>
 
 </div>
 
 <script>
 
-/* =========================================
-   FIREBASE CONFIG
-========================================= */
+/* FIREBASE CONFIG */
 
 const firebaseConfig={
 apiKey:"AIzaSyBkBHFMPqY3JUAPffRNz5QA6yWtNhOsutA",
@@ -345,9 +341,7 @@ messagingSenderId:"533657173144",
 appId:"1:533657173144:web:7e0145ba5d3de841d6e4ed"
 };
 
-/* =========================================
-   FIREBASE INITIALIZATION
-========================================= */
+/* FIREBASE INITIALIZATION */
 
 let db=null;
 let auth=null;
@@ -362,9 +356,7 @@ firebaseConfigured=true;
 console.error("Firebase initialization error:",error);
 }
 
-/* =========================================
-   VARIABLES
-========================================= */
+/* VARIABLES */
 
 let allRecords=[];
 let scanner=null;
@@ -373,91 +365,52 @@ let scanProcessing=false;
 let authorised=false;
 let firebaseReady=false;
 let realtimeStarted=false;
-
 let cameraTrack=null;
 let focusTimer=null;
 
-/* =========================================
-   OFFICERS
-========================================= */
+/* EMPLOYEE DATABASE */
 
 const employees=[
-
 {name:"LAU KIANG SENG",rank:"AVSO",employeeID:"64417",passID:"13005048GSO",expiry:"16/09/2031"},
-
 {name:"NAGASUNDARAM GIRIDHARAN",rank:"AVSO",employeeID:"73368",passID:"14004415ASO",expiry:"02/06/2029"},
-
 {name:"THARMASEELAN A/L SATHIAMURTHI",rank:"AVSO",employeeID:"155568",passID:"23002593HSO",expiry:"26/04/2027"},
-
 {name:"ARVINDRAN A/L ESWARAN",rank:"AVSO",employeeID:"157992",passID:"23005365FSO",expiry:"16/08/2027"},
-
 {name:"GEETA A/P SATHASIVAM",rank:"WAVSO",employeeID:"155530",passID:"23002860HSO",expiry:"09/10/2031"},
-
 {name:"THANASEELAN A/L RAJANDRAN",rank:"AVSO",employeeID:"106507",passID:"18001705JSO",expiry:"11/02/2031"},
-
 {name:"KALAIVANI A/P MUNIANDY",rank:"WAVSO",employeeID:"86766",passID:"15012353ESO",expiry:"14/04/2027"},
-
 {name:"MA LIZA N AUGUSTINE",rank:"WAVSO",employeeID:"73367",passID:"14004458ASO",expiry:"01/06/2029"},
-
 {name:"TEO ROU SHAN, TOMMY",rank:"AVSO",employeeID:"72334",passID:"14003993ISO",expiry:"03/05/2027"},
-
 {name:"PHUA CHIA LIANG",rank:"AVSO",employeeID:"76841",passID:"14009149BS",expiry:"24/10/2029"},
-
 {name:"LAKSHME A/P SUBRAMANNIAN",rank:"WAVSO",employeeID:"98261",passID:"17003587ISO",expiry:"16/04/2031"},
-
 {name:"RAVIN RAJ A/L JIWAH",rank:"AVSO",employeeID:"157472",passID:"23004730ISO",expiry:"19/07/2027"},
-
 {name:"GANGA SANTHIRASEGARAN",rank:"WAVSO",employeeID:"56456",passID:"12005579CSO",expiry:"30/08/2031"},
-
 {name:"CELEST GOH YUN XUAN",rank:"WAVSO",employeeID:"182026",passID:"PASSID973SO",expiry:"27/07/2031"},
-
 {name:"LIM PAU BENG",rank:"AVSO",employeeID:"181319",passID:"26011064FSO",expiry:"20/05/2031"},
-
 {name:"GOH THIAN YEW JOHN",rank:"AVSO",employeeID:"105544",passID:"17010399GSO",expiry:"21/12/2027"},
-
 {name:"ALIPIO JR TIANGSON SISON",rank:"AVSO",employeeID:"110377",passID:"18005451ISO",expiry:"24/06/2028"},
-
 {name:"SELVAYUGESWARAN SELVAKUMARAN",rank:"AVSO",employeeID:"180494",passID:"26011195GSO",expiry:"04/06/2031"},
-
 {name:"NATINI MANIMARAN",rank:"WAVSO",employeeID:"180644",passID:"26011133ZSO",expiry:"28/05/2031"},
-
 {name:"SATEESH PRASAD RAVEENDRAN",rank:"AVSO",employeeID:"108201",passID:"18003912ISO",expiry:"15/04/2031"},
-
 {name:"EDDY YEONG KA FAI",rank:"AVSO",employeeID:"94478",passID:"17001026ASO",expiry:"28/12/2030"},
-
 {name:"MUHAMMAD HELMI BIN MOHAMED AMIN",rank:"AVSO 1",employeeID:"169366",passID:"25000054BSO",expiry:"28/01/2030"},
-
 {name:"JONATHAN TAN SHAO EM",rank:"AVSO",employeeID:"158518",passID:"23004881FSO",expiry:"18/08/2028"},
-
 {name:"SRIMULLAI S SRIGHANTH",rank:"WAVSO",employeeID:"181973",passID:"PS26000390SO",expiry:"21/09/2031"},
-
 {name:"MUHAMAD IMRAN BIN SUYATNO",rank:"AVSO",employeeID:"182207",passID:"PS26000385SO",expiry:"12/08/2031"},
-
 {name:"LAVITRAA TAMMILVEERAN",rank:"WAVSO",employeeID:"180389",passID:"26010082HSO",expiry:"06/04/2031"},
-
 {name:"CHUA LEE HENG",rank:"AVSO",employeeID:"155957",passID:"23002129FSO",expiry:"18/04/2028"},
-
 {name:"MAHARAJ HUSSAIN MOHAMED FIRDOSE",rank:"AVSO",employeeID:"182208",passID:"PS26000763SO",expiry:"29/07/2031"},
-
 {name:"SUBASHINI MURUGAN",rank:"WAVSO",employeeID:"180565",passID:"26010852ASO",expiry:"27/05/2031"}
-
 ];
 
-/* =========================================
-   DATE
-========================================= */
+/* SINGAPORE DATE AND TIME */
 
 function getSingaporeDate(){
-
-const parts=new Intl.DateTimeFormat(
-"en-CA",
-{
+const parts=new Intl.DateTimeFormat("en-CA",{
 timeZone:"Asia/Singapore",
 year:"numeric",
 month:"2-digit",
 day:"2-digit"
-}
-).formatToParts(new Date());
+}).formatToParts(new Date());
 
 let year="",month="",day="";
 
@@ -471,30 +424,22 @@ return `${year}-${month}-${day}`;
 }
 
 function getSingaporeTime(){
-
-return new Intl.DateTimeFormat(
-"en-SG",
-{
+return new Intl.DateTimeFormat("en-SG",{
 timeZone:"Asia/Singapore",
 hour:"2-digit",
 minute:"2-digit",
 second:"2-digit",
 hour12:false
-}
-).format(new Date());
-
+}).format(new Date());
 }
 
 function setToday(){
 document.getElementById("dateFilter").value=getSingaporeDate();
 }
 
-/* =========================================
-   SOUND
-========================================= */
+/* SOUND */
 
 function createBeep(frequency,duration,volume,type="sine"){
-
 try{
 const AudioContext=window.AudioContext||window.webkitAudioContext;
 const context=new AudioContext();
@@ -515,11 +460,9 @@ gain.connect(context.destination);
 
 oscillator.start();
 oscillator.stop(context.currentTime+duration);
-
 }catch(error){
 console.log("Audio unavailable.");
 }
-
 }
 
 function playSuccessSound(){
@@ -535,17 +478,11 @@ function playErrorSound(){
 createBeep(420,.35,.18,"square");
 }
 
-/* =========================================
-   QR NORMALISE
-========================================= */
+/* QR CODE RECOGNITION */
 
 function cleanQR(value){
 return String(value||"").trim().toUpperCase().replace(/\s+/g,"");
 }
-
-/* =========================================
-   FIND OFFICER
-========================================= */
 
 function findEmployeeFromQR(decodedText){
 
@@ -554,53 +491,29 @@ if(!original)return null;
 
 const qr=cleanQR(original);
 
-/* JSON */
-
 try{
-
 const data=JSON.parse(original);
 
 if(data){
 
-const passID=cleanQR(
-data.passID||data.passId||data.pass||""
-);
+const passID=cleanQR(data.passID||data.passId||data.pass||"");
 
 if(passID){
-
-const officer=employees.find(
-item=>cleanQR(item.passID)===passID
-);
-
+const officer=employees.find(item=>cleanQR(item.passID)===passID);
 if(officer)return officer;
 }
 
-const employeeID=cleanQR(
-data.employeeID||data.employeeId||data.id||""
-);
+const employeeID=cleanQR(data.employeeID||data.employeeId||data.id||"");
 
 if(employeeID){
-
-const officer=employees.find(
-item=>cleanQR(item.employeeID)===employeeID
-);
-
+const officer=employees.find(item=>cleanQR(item.employeeID)===employeeID);
 if(officer)return officer;
 }
-
 }
-
 }catch(error){}
 
-/* EXACT PASS ID */
-
-let officer=employees.find(
-item=>qr===cleanQR(item.passID)
-);
-
+let officer=employees.find(item=>qr===cleanQR(item.passID));
 if(officer)return officer;
-
-/* PASS ID PREFIX */
 
 let simplified=qr
 .replace(/^PASS-ID[-_:]?/,"")
@@ -608,32 +521,18 @@ let simplified=qr
 .replace(/^PASS[-_:]?/,"")
 .replace(/^PRD[-_:]?/,"");
 
-officer=employees.find(
-item=>simplified===cleanQR(item.passID)
-);
-
+officer=employees.find(item=>simplified===cleanQR(item.passID));
 if(officer)return officer;
 
-/* PASS ID CONTAINS */
-
 officer=employees.find(item=>{
-
 const pass=cleanQR(item.passID);
 return pass&&qr.includes(pass);
-
 });
 
 if(officer)return officer;
 
-/* EXACT EMPLOYEE ID */
-
-officer=employees.find(
-item=>qr===cleanQR(item.employeeID)
-);
-
+officer=employees.find(item=>qr===cleanQR(item.employeeID));
 if(officer)return officer;
-
-/* EMPLOYEE PREFIX */
 
 simplified=qr
 .replace(/^EMPLOYEE-ID[-_:]?/,"")
@@ -642,19 +541,12 @@ simplified=qr
 .replace(/^ID[-_:]?/,"")
 .replace(/^PRD[-_:]?/,"");
 
-officer=employees.find(
-item=>simplified===cleanQR(item.employeeID)
-);
-
+officer=employees.find(item=>simplified===cleanQR(item.employeeID));
 if(officer)return officer;
 
-/* EMPLOYEE ID CONTAINS */
-
 officer=employees.find(item=>{
-
 const employeeID=cleanQR(item.employeeID);
 return employeeID&&qr.includes(employeeID);
-
 });
 
 if(officer)return officer;
@@ -662,63 +554,43 @@ if(officer)return officer;
 return null;
 }
 
-/* =========================================
-   SHOW OFFICER
-========================================= */
+/* DISPLAY OFFICER */
 
 function showOfficer(employee){
 
 document.getElementById("officerCard").style.display="block";
-
 document.getElementById("displayName").innerText=employee.name;
 document.getElementById("displayRank").innerText=employee.rank;
 document.getElementById("displayEmployeeID").innerText=employee.employeeID;
-
-document.getElementById("displayPassID").innerText=
-authorised?employee.passID:"*********";
-
+document.getElementById("displayPassID").innerText=authorised?employee.passID:"*********";
 document.getElementById("displayExpiry").innerText=employee.expiry;
 }
 
-/* =========================================
-   SCAN
-========================================= */
+/* HANDLE SCAN */
 
 async function handleScan(decodedText){
 
 if(scanProcessing)return;
-
 scanProcessing=true;
 
 try{
-
 const employee=findEmployeeFromQR(decodedText);
 
 if(!employee){
-
 playErrorSound();
-
 document.getElementById("message").innerText="QR Code not recognised.";
 return;
-
 }
 
 showOfficer(employee);
 await saveRecord(employee);
 
 }finally{
-
-setTimeout(()=>{
-scanProcessing=false;
-},500);
-
+setTimeout(()=>{scanProcessing=false;},500);
+}
 }
 
-}
-
-/* =========================================
-   WAIT FIREBASE
-========================================= */
+/* FIREBASE READY */
 
 function waitForFirebase(){
 
@@ -749,21 +621,16 @@ reject(new Error("Firebase authentication timeout."));
 },100);
 
 });
-
 }
 
-/* =========================================
-   SAVE RECORD
-========================================= */
+/* SAVE PRD RECORD */
 
 async function saveRecord(employee){
 
 if(!firebaseConfigured){
-
 document.getElementById("message").innerText="Firebase Config not added yet.";
 playErrorSound();
 return;
-
 }
 
 try{
@@ -779,18 +646,13 @@ String(record.date)===String(date)
 );
 
 if(duplicate){
-
 playDuplicateSound();
-
 document.getElementById("message").innerText=
 employee.name+" already collected today. (2 beeps)";
-
 return;
-
 }
 
 const record={
-
 employeeID:employee.employeeID,
 name:employee.name,
 rank:employee.rank,
@@ -799,9 +661,7 @@ expiry:employee.expiry,
 date:date,
 time:time,
 status:"VALID",
-
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
-
 };
 
 await db.collection("prdRecords").add(record);
@@ -821,48 +681,29 @@ document.getElementById("message").innerText=
 playErrorSound();
 
 }
-
 }
 
-/* =========================================
-   CAMERA
-   ANDROID AUTO FOCUS
-========================================= */
+/* CAMERA AUTO FOCUS */
 
 function getCameraTrack(){
 
 try{
 
 const video=document.querySelector("#reader video");
-
-if(!video){
-console.log("Camera video element not found.");
-return null;
-}
+if(!video)return null;
 
 const stream=video.srcObject;
-
-if(!stream){
-console.log("Camera stream not found.");
-return null;
-}
+if(!stream)return null;
 
 const tracks=stream.getVideoTracks();
-
-if(!tracks||tracks.length===0){
-console.log("No video track found.");
-return null;
-}
+if(!tracks||tracks.length===0)return null;
 
 return tracks[0];
 
 }catch(error){
-
 console.log("Unable to get camera track:",error);
 return null;
-
 }
-
 }
 
 async function applyAutoFocus(){
@@ -877,23 +718,16 @@ const capabilities=cameraTrack.getCapabilities
 
 console.log("Camera capabilities:",capabilities);
 
-if(
-capabilities&&
-capabilities.focusMode&&
-Array.isArray(capabilities.focusMode)
-){
+if(capabilities&&capabilities.focusMode&&Array.isArray(capabilities.focusMode)){
 
 if(capabilities.focusMode.includes("continuous")){
 
 try{
-
 await cameraTrack.applyConstraints({
 advanced:[{focusMode:"continuous"}]
 });
-
 console.log("Continuous autofocus enabled.");
 return;
-
 }catch(error){
 console.log("Continuous focus failed:",error);
 }
@@ -903,55 +737,40 @@ console.log("Continuous focus failed:",error);
 if(capabilities.focusMode.includes("single-shot")){
 
 try{
-
 await cameraTrack.applyConstraints({
 advanced:[{focusMode:"single-shot"}]
 });
-
-console.log("Single-shot autofocus enabled.");
-
+console.log("Single-shot focus enabled.");
 }catch(error){
 console.log("Single-shot focus failed:",error);
 }
 
 }
-
 }
 
 }catch(error){
-
 console.log("Autofocus not available:",error);
-
 }
-
 }
 
 function startFocusMonitor(){
-
 stopFocusMonitor();
 
 focusTimer=setInterval(async function(){
-
 if(scannerRunning&&cameraTrack){
 await applyAutoFocus();
 }
-
 },3000);
-
 }
 
 function stopFocusMonitor(){
-
 if(focusTimer){
 clearInterval(focusTimer);
 focusTimer=null;
 }
-
 }
 
-/* =========================================
-   START CAMERA
-========================================= */
+/* START CAMERA */
 
 async function startCamera(){
 
@@ -959,7 +778,6 @@ if(scannerRunning)return;
 
 document.getElementById("startCameraArea").style.display="none";
 document.getElementById("reader").style.display="block";
-
 document.getElementById("message").innerText="Starting camera...";
 
 scanner=new Html5Qrcode("reader");
@@ -967,27 +785,15 @@ scanner=new Html5Qrcode("reader");
 try{
 
 await scanner.start(
-
 {facingMode:{exact:"environment"}},
-
-{
-fps:5,
-qrbox:250,
-aspectRatio:1.7777778
-},
-
-decodedText=>{
-handleScan(decodedText);
-},
-
+{fps:5,qrbox:250,aspectRatio:1.7777778},
+decodedText=>{handleScan(decodedText);},
 errorMessage=>{}
-
 );
 
 scannerRunning=true;
 
 setTimeout(async function(){
-
 cameraTrack=getCameraTrack();
 
 if(cameraTrack){
@@ -995,11 +801,9 @@ console.log("Camera track detected.");
 await applyAutoFocus();
 startFocusMonitor();
 }
-
 },800);
 
-document.getElementById("message").innerText=
-"Camera active. Scan PRD Card.";
+document.getElementById("message").innerText="Camera active. Scan PRD Card.";
 
 }catch(error){
 
@@ -1010,38 +814,24 @@ try{
 scanner=new Html5Qrcode("reader");
 
 await scanner.start(
-
 {facingMode:"environment"},
-
-{
-fps:5,
-qrbox:250,
-aspectRatio:1.7777778
-},
-
-decodedText=>{
-handleScan(decodedText);
-},
-
+{fps:5,qrbox:250,aspectRatio:1.7777778},
+decodedText=>{handleScan(decodedText);},
 errorMessage=>{}
-
 );
 
 scannerRunning=true;
 
 setTimeout(async function(){
-
 cameraTrack=getCameraTrack();
 
 if(cameraTrack){
 await applyAutoFocus();
 startFocusMonitor();
 }
-
 },800);
 
-document.getElementById("message").innerText=
-"Camera active. Scan PRD Card.";
+document.getElementById("message").innerText="Camera active. Scan PRD Card.";
 
 }catch(fallbackError){
 
@@ -1049,70 +839,48 @@ console.error("Camera fallback error:",fallbackError);
 
 document.getElementById("reader").style.display="none";
 document.getElementById("startCameraArea").style.display="block";
-
-document.getElementById("message").innerText=
-"Unable to start camera.";
+document.getElementById("message").innerText="Unable to start camera.";
 
 }
-
+}
 }
 
-}
-
-/* =========================================
-   FIREBASE AUTH
-========================================= */
+/* FIREBASE AUTHENTICATION */
 
 if(firebaseConfigured){
 
 auth.onAuthStateChanged(user=>{
 
 if(user){
-
 firebaseReady=true;
-
 document.getElementById("message").innerText=
 "Database connected. Ready for PRD scan.";
-
 startRealtimeRecords();
 
 }else{
-
 firebaseReady=false;
-
 document.getElementById("message").innerText=
 "Connecting to PRD database...";
-
 }
 
 });
 
 auth.signInAnonymously().catch(error=>{
-
 console.error(error);
-
 firebaseReady=false;
-
 document.getElementById("message").innerText=
 "Database connection failed: "+(error.code||"unknown error");
-
 });
 
 }else{
-
-document.getElementById("message").innerText=
-"New Firebase Config required.";
-
+document.getElementById("message").innerText="New Firebase Config required.";
 }
 
-/* =========================================
-   REALTIME RECORDS
-========================================= */
+/* REALTIME RECORDS */
 
 function startRealtimeRecords(){
 
 if(realtimeStarted)return;
-
 realtimeStarted=true;
 
 db.collection("prdRecords").onSnapshot(
@@ -1122,12 +890,10 @@ snapshot=>{
 allRecords=[];
 
 snapshot.forEach(doc=>{
-
 allRecords.push({
 id:doc.id,
 ...doc.data()
 });
-
 });
 
 allRecords.sort((a,b)=>{
@@ -1159,9 +925,7 @@ document.getElementById("message").innerText=
 
 }
 
-/* =========================================
-   RENDER RECORDS
-========================================= */
+/* RENDER RECORDS */
 
 function renderRecords(){
 
@@ -1177,9 +941,7 @@ tbody.innerHTML="";
 
 const filtered=allRecords.filter(record=>{
 
-if(String(record.date)!==String(selectedDate))
-return false;
-
+if(String(record.date)!==String(selectedDate))return false;
 if(!search)return true;
 
 const name=String(record.name||"").toLowerCase();
@@ -1190,10 +952,8 @@ return name.includes(search)||id.includes(search);
 });
 
 if(filtered.length===0){
-
 empty.style.display="block";
 return;
-
 }
 
 empty.style.display="none";
@@ -1205,19 +965,14 @@ String(item.employeeID)===String(record.employeeID)
 );
 
 const passID=record.passID||(employee?employee.passID:"");
-
 const displayPassID=authorised?passID:"*********";
 
 const row=document.createElement("tr");
 
 const status=String(record.status||"").toUpperCase();
-
-const statusClass=status==="EXPIRED"
-?"status-expired"
-:"status-valid";
+const statusClass=status==="EXPIRED"?"status-expired":"status-valid";
 
 row.innerHTML=`
-
 <td>${index+1}</td>
 <td>${escapeHTML(record.name)}</td>
 <td>${escapeHTML(record.rank)}</td>
@@ -1227,35 +982,40 @@ row.innerHTML=`
 <td>${escapeHTML(record.date)}</td>
 <td>${escapeHTML(record.time)}</td>
 <td class="${statusClass}">${escapeHTML(record.status)}</td>
-
+<td class="action-cell"></td>
 `;
 
+const actionCell=row.querySelector(".action-cell");
+
+const removeButton=document.createElement("button");
+removeButton.type="button";
+removeButton.className="remove-btn";
+removeButton.textContent="REMOVE";
+
+removeButton.addEventListener("click",function(){
+deleteIndividualRecord(record.id);
+});
+
+actionCell.appendChild(removeButton);
 tbody.appendChild(row);
 
 });
 
 }
 
-/* =========================================
-   ESCAPE HTML
-========================================= */
+/* HTML ESCAPE */
 
 function escapeHTML(value){
-
 return String(value??"")
-
 .replace(/&/g,"&amp;")
 .replace(/</g,"&lt;")
 .replace(/>/g,"&gt;")
 .replace(/"/g,"&quot;")
 .replace(/'/g,"&#039;");
-
 }
 
-/* =========================================
-   AUTHORISED ACCESS
-   PASSWORD: SDU1234
-========================================= */
+/* AUTHORISED ACCESS
+   FOR PASS ID DISPLAY */
 
 function authorisedAccess(){
 
@@ -1273,31 +1033,91 @@ document.getElementById("message").innerText=
 renderRecords();
 
 const name=document.getElementById("displayName").innerText;
-
 const employee=employees.find(item=>item.name===name);
 
 if(employee)showOfficer(employee);
 
 }else{
-
 alert("Incorrect password.");
+}
+
+}
+
+/* INDIVIDUAL REMOVE
+   PASSWORD ASKED ONLY WHEN REMOVE IS CLICKED */
+
+async function deleteIndividualRecord(recordID){
+
+/* ASK PASSWORD WHEN REMOVE IS CLICKED */
+
+const password=prompt("Enter Authorised Access Password:");
+
+if(password===null){
+return;
+}
+
+if(password!=="SDU1234"){
+alert("Incorrect password. Record not removed.");
+return;
+}
+
+/* FIND SELECTED RECORD */
+
+const record=allRecords.find(item=>item.id===recordID);
+
+if(!record){
+alert("Record not found. Please refresh the page.");
+return;
+}
+
+/* CONFIRM DELETE */
+
+const confirmDelete=confirm(
+"Are you sure you want to remove this PRD record?\n\n"+
+"Name: "+record.name+"\n"+
+"Employee ID: "+record.employeeID+"\n"+
+"Date: "+record.date+"\n"+
+"Time: "+record.time+"\n\n"+
+"This action cannot be undone."
+);
+
+if(!confirmDelete){
+return;
+}
+
+try{
+
+await waitForFirebase();
+
+await db.collection("prdRecords")
+.doc(recordID)
+.delete();
+
+document.getElementById("message").innerText=
+"PRD record removed successfully: "+record.name;
+
+/* REALTIME LISTENER REFRESHES THE TABLE */
+
+}catch(error){
+
+console.error("Individual remove error:",error);
+
+alert(
+"Unable to remove record: "+
+(error.code||error.message||"unknown error")
+);
 
 }
 
 }
 
-/* =========================================
-   CLEAR ALL RECORDS
-   PASSWORD: SDU1234
-========================================= */
+/* CLEAR ALL RECORDS */
 
 async function clearAllRecords(){
 
 if(!firebaseConfigured){
-
 alert("New Firebase Config has not been added.");
 return;
-
 }
 
 const password=prompt("Enter Clear All Records Password:");
@@ -1305,10 +1125,8 @@ const password=prompt("Enter Clear All Records Password:");
 if(password===null)return;
 
 if(password!=="SDU1234"){
-
 alert("Incorrect password.");
 return;
-
 }
 
 const confirmClear=confirm(
@@ -1324,19 +1142,23 @@ await waitForFirebase();
 const snapshot=await db.collection("prdRecords").get();
 
 if(snapshot.empty){
-
 alert("No records to clear.");
 return;
-
 }
+
+const docs=snapshot.docs;
+
+for(let i=0;i<docs.length;i+=500){
 
 const batch=db.batch();
 
-snapshot.forEach(doc=>{
+docs.slice(i,i+500).forEach(doc=>{
 batch.delete(doc.ref);
 });
 
 await batch.commit();
+
+}
 
 alert("All PRD records have been cleared.");
 
@@ -1352,28 +1174,20 @@ alert(
 
 }
 
-/* =========================================
-   SAVE HD IMAGE
-   DAILY COLLECTION LIST
-   HIGH RESOLUTION PNG
-========================================= */
+/* SAVE HD IMAGE */
 
 async function saveHDImage(){
 
 if(typeof html2canvas==="undefined"){
-
 alert("Image library not loaded. Please refresh the page.");
 return;
-
 }
 
 const selectedDate=document.getElementById("dateFilter").value;
 
 if(!selectedDate){
-
 alert("Please select a date.");
 return;
-
 }
 
 const search=document.getElementById("searchInput")
@@ -1381,9 +1195,7 @@ const search=document.getElementById("searchInput")
 
 const filtered=allRecords.filter(record=>{
 
-if(String(record.date)!==String(selectedDate))
-return false;
-
+if(String(record.date)!==String(selectedDate))return false;
 if(!search)return true;
 
 const name=String(record.name||"").toLowerCase();
@@ -1394,14 +1206,11 @@ return name.includes(search)||id.includes(search);
 });
 
 if(filtered.length===0){
-
 alert("No PRD collection records to save.");
 return;
-
 }
 
 const button=document.getElementById("saveImageButton");
-
 const originalText=button.innerText;
 
 button.disabled=true;
@@ -1429,15 +1238,10 @@ const formattedDate=selectedDate.split("-").reverse().join("/");
 
 const rows=filtered.map((record,index)=>{
 
-const passID=authorised
-?(record.passID||"")
-:"*********";
+const passID=authorised?(record.passID||""):"*********";
 
 const status=String(record.status||"").toUpperCase();
-
-const statusColor=status==="EXPIRED"
-?"#B3261E"
-:"#00796B";
+const statusColor=status==="EXPIRED"?"#B3261E":"#00796B";
 
 return `
 <tr>
@@ -1467,15 +1271,12 @@ border-radius:16px;
 text-align:center;
 margin-bottom:25px;
 ">
-
 <h1 style="margin:0;font-size:30px">
 Airside PRD Daily Reader
 </h1>
-
 <p style="margin:12px 0 0;font-size:18px">
 Daily PRD Card Collection
 </p>
-
 </div>
 
 <div style="
@@ -1487,10 +1288,8 @@ font-size:18px;
 color:#00695C;
 font-weight:bold;
 ">
-
 <div>Collection Date: ${formattedDate}</div>
 <div>Total Records: ${filtered.length}</div>
-
 </div>
 
 <table style="
@@ -1499,7 +1298,6 @@ border-collapse:collapse;
 table-layout:auto;
 background:white;
 ">
-
 <thead>
 <tr style="background:#00796B;color:white">
 <th style="padding:14px 8px;font-size:13px">No.</th>
@@ -1513,9 +1311,7 @@ background:white;
 <th style="padding:14px 8px;font-size:13px">Status</th>
 </tr>
 </thead>
-
 <tbody>${rows}</tbody>
-
 </table>
 
 <div style="
@@ -1526,13 +1322,11 @@ color:#78909C;
 font-size:13px;
 border-top:1px solid #B2DFDB;
 ">
-Internal PRD Collection System | Version 2.1
+Internal PRD Collection System | Version 2.3
 </div>
-
 `;
 
 captureArea.querySelectorAll("td").forEach(td=>{
-
 td.style.cssText+=`
 padding:12px 8px;
 font-size:12px;
@@ -1540,7 +1334,6 @@ border-bottom:1px solid #E0F2F1;
 color:#37474F;
 white-space:nowrap;
 `;
-
 });
 
 document.body.appendChild(captureArea);
@@ -1548,7 +1341,6 @@ document.body.appendChild(captureArea);
 await new Promise(resolve=>setTimeout(resolve,300));
 
 const canvas=await html2canvas(captureArea,{
-
 scale:3,
 backgroundColor:"#FFFFFF",
 useCORS:true,
@@ -1557,7 +1349,6 @@ width:1400,
 windowWidth:1400,
 scrollX:0,
 scrollY:0
-
 });
 
 const blob=await new Promise(resolve=>{
@@ -1565,23 +1356,17 @@ canvas.toBlob(resolve,"image/png");
 });
 
 if(!blob){
-
 throw new Error("Unable to generate PNG image.");
-
 }
 
 const imageURL=URL.createObjectURL(blob);
-
 const link=document.createElement("a");
 
 link.href=imageURL;
-
 link.download="PRD_Collection_"+selectedDate+".png";
 
 document.body.appendChild(link);
-
 link.click();
-
 link.remove();
 
 setTimeout(()=>{
@@ -1594,7 +1379,6 @@ document.getElementById("message").innerText=
 }catch(error){
 
 console.error("HD Image Error:",error);
-
 alert("Unable to save HD image: "+error.message);
 
 }finally{
@@ -1610,9 +1394,7 @@ button.innerText=originalText;
 
 }
 
-/* =========================================
-   NEW DAY
-========================================= */
+/* AUTOMATIC DATE CHANGE */
 
 let lastSingaporeDate=getSingaporeDate();
 
@@ -1637,14 +1419,11 @@ document.getElementById("message").innerText=
 
 },30000);
 
-/* =========================================
-   START
-========================================= */
+/* INITIALISE */
 
 setToday();
 renderRecords();
 
 </script>
-
 </body>
 </html>
