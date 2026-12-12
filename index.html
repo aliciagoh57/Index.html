@@ -1,28 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Airside PRD Daily Reader</title>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
-
 <style>
-
-*{
-box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
 margin:0;
@@ -32,10 +25,7 @@ background:#EAF7F5;
 color:#37474F;
 }
 
-.container{
-max-width:1100px;
-margin:auto;
-}
+.container{max-width:1100px;margin:auto}
 
 .header{
 background:#00796B;
@@ -52,10 +42,7 @@ font-size:23px;
 letter-spacing:.4px;
 }
 
-.header p{
-margin:7px 0 0;
-font-size:14px;
-}
+.header p{margin:7px 0 0;font-size:14px}
 
 .system-status{
 display:inline-block;
@@ -94,22 +81,10 @@ cursor:pointer;
 user-select:none;
 }
 
-.start-camera-title{
-font-size:17px;
-font-weight:bold;
-}
+.start-camera-title{font-size:17px;font-weight:bold}
+.start-camera-text{margin-top:6px;font-size:13px;opacity:.9}
 
-.start-camera-text{
-margin-top:6px;
-font-size:13px;
-opacity:.9;
-}
-
-#reader{
-width:100%;
-margin-top:14px;
-display:none;
-}
+#reader{width:100%;margin-top:14px;display:none}
 
 .message{
 margin-top:12px;
@@ -138,15 +113,8 @@ padding:5px 0;
 border-bottom:1px solid #E0F2F1;
 }
 
-.officer-row:last-child{
-border-bottom:none;
-}
-
-.officer-label{
-font-size:12px;
-color:#78909C;
-}
-
+.officer-row:last-child{border-bottom:none}
+.officer-label{font-size:12px;color:#78909C}
 .officer-value{
 font-size:14px;
 font-weight:bold;
@@ -183,10 +151,7 @@ font-size:13px;
 font-weight:600;
 }
 
-#searchInput{
-height:40px;
-min-width:190px;
-}
+#searchInput{height:40px;min-width:190px}
 
 button{
 border:none;
@@ -197,20 +162,13 @@ font-weight:bold;
 cursor:pointer;
 }
 
-.authorised-btn{
-background:#80CBC4;
-color:#004D40;
-}
+button:disabled{opacity:.6;cursor:not-allowed}
 
-.clear-btn{
-background:#B3261E;
-color:white;
-}
+.authorised-btn{background:#80CBC4;color:#004D40}
+.clear-btn{background:#B3261E;color:white}
+.save-btn{background:#00796B;color:white}
 
-.table-wrapper{
-overflow-x:auto;
-margin-top:15px;
-}
+.table-wrapper{overflow-x:auto;margin-top:15px}
 
 table{
 width:100%;
@@ -234,15 +192,8 @@ font-size:12px;
 white-space:nowrap;
 }
 
-.status-valid{
-color:#00796B;
-font-weight:bold;
-}
-
-.status-expired{
-color:#B3261E;
-font-weight:bold;
-}
+.status-valid{color:#00796B;font-weight:bold}
+.status-expired{color:#B3261E;font-weight:bold}
 
 .empty-message{
 text-align:center;
@@ -259,186 +210,75 @@ color:#78909C;
 }
 
 @media(max-width:600px){
-
-body{
-padding:10px;
+body{padding:10px}
+.header h1{font-size:20px}
+.card{padding:14px}
+.controls{flex-direction:column;align-items:stretch}
+#searchInput{width:100%;min-width:0}
+.controls button{width:100%}
 }
-
-.header h1{
-font-size:20px;
-}
-
-.card{
-padding:14px;
-}
-
-.controls{
-flex-direction:column;
-align-items:flex-start;
-}
-
-#searchInput{
-width:100%;
-}
-
-.controls button{
-width:100%;
-}
-
-}
-
 </style>
-
 </head>
 
-
 <body>
-
 <div class="container">
 
-
 <div class="header">
-
-<h1>
-Airside PRD Daily Reader
-</h1>
-
-<p>
-Daily PRD Card Collection
-</p>
-
-<div class="system-status">
-SYSTEM ONLINE
+<h1>Airside PRD Daily Reader</h1>
+<p>Daily PRD Card Collection</p>
+<div class="system-status">SYSTEM ONLINE</div>
 </div>
-
-</div>
-
-
 
 <div class="card">
+<div class="card-title">PRD Card Scanner</div>
 
-<div class="card-title">
-PRD Card Scanner
+<div id="startCameraArea" class="start-camera" onclick="startCamera()">
+<div class="start-camera-title">Tap here to start camera</div>
+<div class="start-camera-text">Tap once to start scanning.</div>
 </div>
-
-
-<div id="startCameraArea"
-     class="start-camera"
-     onclick="startCamera()">
-
-<div class="start-camera-title">
-Tap here to start camera
-</div>
-
-<div class="start-camera-text">
-Tap once to start scanning.
-</div>
-
-</div>
-
 
 <div id="reader"></div>
 
-
-<div id="message"
-     class="message">
-
+<div id="message" class="message">
 Connecting to Firebase...
-
 </div>
 
-
-
-<div id="officerCard"
-     class="officer-card">
-
+<div id="officerCard" class="officer-card">
 
 <div class="officer-row">
-
-<div class="officer-label">
-Name
+<div class="officer-label">Name</div>
+<div id="displayName" class="officer-value"></div>
 </div>
-
-<div id="displayName"
-     class="officer-value">
-</div>
-
-</div>
-
 
 <div class="officer-row">
-
-<div class="officer-label">
-Rank
+<div class="officer-label">Rank</div>
+<div id="displayRank" class="officer-value"></div>
 </div>
-
-<div id="displayRank"
-     class="officer-value">
-</div>
-
-</div>
-
 
 <div class="officer-row">
-
-<div class="officer-label">
-Employee ID
+<div class="officer-label">Employee ID</div>
+<div id="displayEmployeeID" class="officer-value"></div>
 </div>
-
-<div id="displayEmployeeID"
-     class="officer-value">
-</div>
-
-</div>
-
 
 <div class="officer-row">
-
-<div class="officer-label">
-Pass ID
+<div class="officer-label">Pass ID</div>
+<div id="displayPassID" class="officer-value"></div>
 </div>
-
-<div id="displayPassID"
-     class="officer-value">
-</div>
-
-</div>
-
 
 <div class="officer-row">
-
-<div class="officer-label">
-PRD Expiry
-</div>
-
-<div id="displayExpiry"
-     class="officer-value">
+<div class="officer-label">PRD Expiry</div>
+<div id="displayExpiry" class="officer-value"></div>
 </div>
 
 </div>
-
-
 </div>
-
-</div>
-
-
 
 <div class="card">
-
-<div class="card-title">
-Daily Collection List
-</div>
-
+<div class="card-title">Daily Collection List</div>
 
 <div class="controls">
 
-
-<input
-type="date"
-id="dateFilter"
-onchange="renderRecords()">
-
+<input type="date" id="dateFilter" onchange="renderRecords()">
 
 <input
 type="text"
@@ -446,184 +286,96 @@ id="searchInput"
 placeholder="Search Name or Employee ID"
 oninput="renderRecords()">
 
-
-<button
-class="authorised-btn"
-onclick="authorisedAccess()">
-
+<button class="authorised-btn" onclick="authorisedAccess()">
 Authorised Access
-
 </button>
 
-
-<button
-class="clear-btn"
-onclick="clearAllRecords()">
-
+<button class="clear-btn" onclick="clearAllRecords()">
 Clear All Records
-
 </button>
 
+<button class="save-btn" id="saveImageButton" onclick="saveHDImage()">
+Save HD Image
+</button>
 
 </div>
-
 
 <div class="table-wrapper">
-
-
 <table>
-
 <thead>
-
 <tr>
-
 <th>No.</th>
-
 <th>Name</th>
-
 <th>Rank</th>
-
 <th>Employee ID</th>
-
 <th>Pass ID</th>
-
 <th>PRD Expiry</th>
-
 <th>Date</th>
-
 <th>Time</th>
-
 <th>Status</th>
-
 </tr>
-
 </thead>
-
-
 <tbody id="recordTableBody"></tbody>
-
 </table>
 
-
-<div id="emptyMessage"
-     class="empty-message">
-
+<div id="emptyMessage" class="empty-message">
 No PRD collection record for this date.
-
 </div>
-
-
 </div>
-
 </div>
-
-
 
 <div class="footer">
-
-Internal PRD Collection System | Version 2.0
-
+Internal PRD Collection System | Version 2.1
 </div>
 
-
 </div>
-
-
 
 <script>
-
 
 /* =========================================
    FIREBASE CONFIG
 ========================================= */
 
-const firebaseConfig = {
-
-apiKey:
-"AIzaSyBkBHFMPqY3JUAPffRNz5QA6yWtNhOsutA",
-
-authDomain:
-"sdu-airside-prd-1fc91.firebaseapp.com",
-
-projectId:
-"sdu-airside-prd-1fc91",
-
-storageBucket:
-"sdu-airside-prd-1fc91.firebasestorage.app",
-
-messagingSenderId:
-"533657173144",
-
-appId:
-"1:533657173144:web:7e0145ba5d3de841d6e4ed"
-
+const firebaseConfig={
+apiKey:"AIzaSyBkBHFMPqY3JUAPffRNz5QA6yWtNhOsutA",
+authDomain:"sdu-airside-prd-1fc91.firebaseapp.com",
+projectId:"sdu-airside-prd-1fc91",
+storageBucket:"sdu-airside-prd-1fc91.firebasestorage.app",
+messagingSenderId:"533657173144",
+appId:"1:533657173144:web:7e0145ba5d3de841d6e4ed"
 };
-
-
 
 /* =========================================
    FIREBASE INITIALIZATION
 ========================================= */
 
 let db=null;
-
 let auth=null;
-
 let firebaseConfigured=false;
 
 try{
-
-firebase.initializeApp(
-firebaseConfig
-);
-
-db=
-firebase.firestore();
-
-auth=
-firebase.auth();
-
+firebase.initializeApp(firebaseConfig);
+db=firebase.firestore();
+auth=firebase.auth();
 firebaseConfigured=true;
-
 }catch(error){
-
-console.error(
-"Firebase initialization error:",
-error
-);
-
+console.error("Firebase initialization error:",error);
 }
-
-
 
 /* =========================================
    VARIABLES
 ========================================= */
 
 let allRecords=[];
-
 let scanner=null;
-
 let scannerRunning=false;
-
 let scanProcessing=false;
-
 let authorised=false;
-
 let firebaseReady=false;
-
 let realtimeStarted=false;
 
-
-/* =========================================
-   CAMERA VARIABLES
-========================================= */
-
 let cameraTrack=null;
-
 let focusTimer=null;
-
-
 
 /* =========================================
    OFFICERS
@@ -631,241 +383,65 @@ let focusTimer=null;
 
 const employees=[
 
-{
-name:"LAU KIANG SENG",
-rank:"AVSO",
-employeeID:"64417",
-passID:"13005048GSO",
-expiry:"16/09/2031"
-},
+{name:"LAU KIANG SENG",rank:"AVSO",employeeID:"64417",passID:"13005048GSO",expiry:"16/09/2031"},
 
-{
-name:"NAGASUNDARAM GIRIDHARAN",
-rank:"AVSO",
-employeeID:"73368",
-passID:"14004415ASO",
-expiry:"02/06/2029"
-},
+{name:"NAGASUNDARAM GIRIDHARAN",rank:"AVSO",employeeID:"73368",passID:"14004415ASO",expiry:"02/06/2029"},
 
-{
-name:"THARMASEELAN A/L SATHIAMURTHI",
-rank:"AVSO",
-employeeID:"155568",
-passID:"23002593HSO",
-expiry:"26/04/2027"
-},
+{name:"THARMASEELAN A/L SATHIAMURTHI",rank:"AVSO",employeeID:"155568",passID:"23002593HSO",expiry:"26/04/2027"},
 
-{
-name:"ARVINDRAN A/L ESWARAN",
-rank:"AVSO",
-employeeID:"157992",
-passID:"23005365FSO",
-expiry:"16/08/2027"
-},
+{name:"ARVINDRAN A/L ESWARAN",rank:"AVSO",employeeID:"157992",passID:"23005365FSO",expiry:"16/08/2027"},
 
-{
-name:"GEETA A/P SATHASIVAM",
-rank:"WAVSO",
-employeeID:"155530",
-passID:"23002860HSO",
-expiry:"09/10/2031"
-},
+{name:"GEETA A/P SATHASIVAM",rank:"WAVSO",employeeID:"155530",passID:"23002860HSO",expiry:"09/10/2031"},
 
-{
-name:"THANASEELAN A/L RAJANDRAN",
-rank:"AVSO",
-employeeID:"106507",
-passID:"18001705JSO",
-expiry:"11/02/2031"
-},
+{name:"THANASEELAN A/L RAJANDRAN",rank:"AVSO",employeeID:"106507",passID:"18001705JSO",expiry:"11/02/2031"},
 
-{
-name:"KALAIVANI A/P MUNIANDY",
-rank:"WAVSO",
-employeeID:"86766",
-passID:"15012353ESO",
-expiry:"14/04/2027"
-},
+{name:"KALAIVANI A/P MUNIANDY",rank:"WAVSO",employeeID:"86766",passID:"15012353ESO",expiry:"14/04/2027"},
 
-{
-name:"MA LIZA N AUGUSTINE",
-rank:"WAVSO",
-employeeID:"73367",
-passID:"14004458ASO",
-expiry:"01/06/2029"
-},
+{name:"MA LIZA N AUGUSTINE",rank:"WAVSO",employeeID:"73367",passID:"14004458ASO",expiry:"01/06/2029"},
 
-{
-name:"TEO ROU SHAN, TOMMY",
-rank:"AVSO",
-employeeID:"72334",
-passID:"14003993ISO",
-expiry:"03/05/2027"
-},
+{name:"TEO ROU SHAN, TOMMY",rank:"AVSO",employeeID:"72334",passID:"14003993ISO",expiry:"03/05/2027"},
 
-{
-name:"PHUA CHIA LIANG",
-rank:"AVSO",
-employeeID:"76841",
-passID:"14009149BS",
-expiry:"24/10/2029"
-},
+{name:"PHUA CHIA LIANG",rank:"AVSO",employeeID:"76841",passID:"14009149BS",expiry:"24/10/2029"},
 
-{
-name:"LAKSHME A/P SUBRAMANNIAN",
-rank:"WAVSO",
-employeeID:"98261",
-passID:"17003587ISO",
-expiry:"16/04/2031"
-},
+{name:"LAKSHME A/P SUBRAMANNIAN",rank:"WAVSO",employeeID:"98261",passID:"17003587ISO",expiry:"16/04/2031"},
 
-{
-name:"RAVIN RAJ A/L JIWAH",
-rank:"AVSO",
-employeeID:"157472",
-passID:"23004730ISO",
-expiry:"19/07/2027"
-},
+{name:"RAVIN RAJ A/L JIWAH",rank:"AVSO",employeeID:"157472",passID:"23004730ISO",expiry:"19/07/2027"},
 
-{
-name:"GANGA SANTHIRASEGARAN",
-rank:"WAVSO",
-employeeID:"56456",
-passID:"12005579CSO",
-expiry:"30/08/2031"
-},
+{name:"GANGA SANTHIRASEGARAN",rank:"WAVSO",employeeID:"56456",passID:"12005579CSO",expiry:"30/08/2031"},
 
-{
-name:"CELEST GOH YUN XUAN",
-rank:"WAVSO",
-employeeID:"182026",
-passID:"PASSID973SO",
-expiry:"27/07/2031"
-},
+{name:"CELEST GOH YUN XUAN",rank:"WAVSO",employeeID:"182026",passID:"PASSID973SO",expiry:"27/07/2031"},
 
-{
-name:"LIM PAU BENG",
-rank:"AVSO",
-employeeID:"181319",
-passID:"26011064FSO",
-expiry:"20/05/2031"
-},
+{name:"LIM PAU BENG",rank:"AVSO",employeeID:"181319",passID:"26011064FSO",expiry:"20/05/2031"},
 
-{
-name:"GOH THIAN YEW JOHN",
-rank:"AVSO",
-employeeID:"105544",
-passID:"17010399GSO",
-expiry:"21/12/2027"
-},
+{name:"GOH THIAN YEW JOHN",rank:"AVSO",employeeID:"105544",passID:"17010399GSO",expiry:"21/12/2027"},
 
-{
-name:"ALIPIO JR TIANGSON SISON",
-rank:"AVSO",
-employeeID:"110377",
-passID:"18005451ISO",
-expiry:"24/06/2028"
-},
+{name:"ALIPIO JR TIANGSON SISON",rank:"AVSO",employeeID:"110377",passID:"18005451ISO",expiry:"24/06/2028"},
 
-{
-name:"SELVAYUGESWARAN SELVAKUMARAN",
-rank:"AVSO",
-employeeID:"180494",
-passID:"26011195GSO",
-expiry:"04/06/2031"
-},
+{name:"SELVAYUGESWARAN SELVAKUMARAN",rank:"AVSO",employeeID:"180494",passID:"26011195GSO",expiry:"04/06/2031"},
 
-{
-name:"NATINI MANIMARAN",
-rank:"WAVSO",
-employeeID:"180644",
-passID:"26011133ZSO",
-expiry:"28/05/2031"
-},
+{name:"NATINI MANIMARAN",rank:"WAVSO",employeeID:"180644",passID:"26011133ZSO",expiry:"28/05/2031"},
 
-{
-name:"SATEESH PRASAD RAVEENDRAN",
-rank:"AVSO",
-employeeID:"108201",
-passID:"18003912ISO",
-expiry:"15/04/2031"
-},
+{name:"SATEESH PRASAD RAVEENDRAN",rank:"AVSO",employeeID:"108201",passID:"18003912ISO",expiry:"15/04/2031"},
 
-{
-name:"EDDY YEONG KA FAI",
-rank:"AVSO",
-employeeID:"94478",
-passID:"17001026ASO",
-expiry:"28/12/2030"
-},
+{name:"EDDY YEONG KA FAI",rank:"AVSO",employeeID:"94478",passID:"17001026ASO",expiry:"28/12/2030"},
 
-{
-name:"MUHAMMAD HELMI BIN MOHAMED AMIN",
-rank:"AVSO 1",
-employeeID:"169366",
-passID:"25000054BSO",
-expiry:"28/01/2030"
-},
+{name:"MUHAMMAD HELMI BIN MOHAMED AMIN",rank:"AVSO 1",employeeID:"169366",passID:"25000054BSO",expiry:"28/01/2030"},
 
-{
-name:"JONATHAN TAN SHAO EM",
-rank:"AVSO",
-employeeID:"158518",
-passID:"23004881FSO",
-expiry:"18/08/2028"
-},
+{name:"JONATHAN TAN SHAO EM",rank:"AVSO",employeeID:"158518",passID:"23004881FSO",expiry:"18/08/2028"},
 
-{
-name:"SRIMULLAI S SRIGHANTH",
-rank:"WAVSO",
-employeeID:"181973",
-passID:"PS26000390SO",
-expiry:"21/09/2031"
-},
+{name:"SRIMULLAI S SRIGHANTH",rank:"WAVSO",employeeID:"181973",passID:"PS26000390SO",expiry:"21/09/2031"},
 
-{
-name:"MUHAMAD IMRAN BIN SUYATNO",
-rank:"AVSO",
-employeeID:"182207",
-passID:"PS26000385SO",
-expiry:"12/08/2031"
-},
+{name:"MUHAMAD IMRAN BIN SUYATNO",rank:"AVSO",employeeID:"182207",passID:"PS26000385SO",expiry:"12/08/2031"},
 
-{
-name:"LAVITRAA TAMMILVEERAN",
-rank:"WAVSO",
-employeeID:"180389",
-passID:"26010082HSO",
-expiry:"06/04/2031"
-},
+{name:"LAVITRAA TAMMILVEERAN",rank:"WAVSO",employeeID:"180389",passID:"26010082HSO",expiry:"06/04/2031"},
 
-{
-name:"CHUA LEE HENG",
-rank:"AVSO",
-employeeID:"155957",
-passID:"23002129FSO",
-expiry:"18/04/2028"
-},
+{name:"CHUA LEE HENG",rank:"AVSO",employeeID:"155957",passID:"23002129FSO",expiry:"18/04/2028"},
 
-{
-name:"MAHARAJ HUSSAIN MOHAMED FIRDOSE",
-rank:"AVSO",
-employeeID:"182208",
-passID:"PS26000763SO",
-expiry:"29/07/2031"
-},
+{name:"MAHARAJ HUSSAIN MOHAMED FIRDOSE",rank:"AVSO",employeeID:"182208",passID:"PS26000763SO",expiry:"29/07/2031"},
 
-{
-name:"SUBASHINI MURUGAN",
-rank:"WAVSO",
-employeeID:"180565",
-passID:"26010852ASO",
-expiry:"27/05/2031"
-}
+{name:"SUBASHINI MURUGAN",rank:"WAVSO",employeeID:"180565",passID:"26010852ASO",expiry:"27/05/2031"}
 
 ];
-
-
 
 /* =========================================
    DATE
@@ -873,9 +449,7 @@ expiry:"27/05/2031"
 
 function getSingaporeDate(){
 
-const parts=
-
-new Intl.DateTimeFormat(
+const parts=new Intl.DateTimeFormat(
 "en-CA",
 {
 timeZone:"Asia/Singapore",
@@ -883,36 +457,18 @@ year:"numeric",
 month:"2-digit",
 day:"2-digit"
 }
-).formatToParts(
-new Date()
-);
+).formatToParts(new Date());
 
-let year="";
-
-let month="";
-
-let day="";
-
+let year="",month="",day="";
 
 parts.forEach(part=>{
-
-if(part.type==="year")
-year=part.value;
-
-if(part.type==="month")
-month=part.value;
-
-if(part.type==="day")
-day=part.value;
-
+if(part.type==="year")year=part.value;
+if(part.type==="month")month=part.value;
+if(part.type==="day")day=part.value;
 });
 
-
 return `${year}-${month}-${day}`;
-
 }
-
-
 
 function getSingaporeTime(){
 
@@ -925,436 +481,240 @@ minute:"2-digit",
 second:"2-digit",
 hour12:false
 }
-).format(
-new Date()
-);
+).format(new Date());
 
 }
-
-
 
 function setToday(){
-
-document.getElementById(
-"dateFilter"
-).value=
-getSingaporeDate();
-
+document.getElementById("dateFilter").value=getSingaporeDate();
 }
-
-
 
 /* =========================================
    SOUND
 ========================================= */
 
-function createBeep(
-frequency,
-duration,
-volume,
-type="sine"
-){
+function createBeep(frequency,duration,volume,type="sine"){
 
 try{
+const AudioContext=window.AudioContext||window.webkitAudioContext;
+const context=new AudioContext();
 
-const AudioContext=
-window.AudioContext||
-window.webkitAudioContext;
+if(context.state==="suspended")context.resume();
 
-const context=
-new AudioContext();
+const oscillator=context.createOscillator();
+const gain=context.createGain();
 
-if(
-context.state==="suspended"
-)
-context.resume();
+oscillator.type=type;
+oscillator.frequency.value=frequency;
 
-const oscillator=
-context.createOscillator();
-
-const gain=
-context.createGain();
-
-oscillator.type=
-type;
-
-oscillator.frequency.value=
-frequency;
-
-gain.gain.setValueAtTime(
-volume,
-context.currentTime
-);
-
-gain.gain.exponentialRampToValueAtTime(
-.001,
-context.currentTime+duration
-);
+gain.gain.setValueAtTime(volume,context.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+duration);
 
 oscillator.connect(gain);
-
-gain.connect(
-context.destination
-);
+gain.connect(context.destination);
 
 oscillator.start();
-
-oscillator.stop(
-context.currentTime+duration
-);
+oscillator.stop(context.currentTime+duration);
 
 }catch(error){
-
-console.log(
-"Audio unavailable."
-);
-
+console.log("Audio unavailable.");
 }
 
 }
-
-
 
 function playSuccessSound(){
-
-createBeep(
-1350,
-.25,
-.30,
-"sine"
-);
-
+createBeep(1350,.25,.30,"sine");
 }
-
-
 
 function playDuplicateSound(){
-
 playSuccessSound();
-
-setTimeout(
-playSuccessSound,
-180
-);
-
+setTimeout(playSuccessSound,180);
 }
-
-
 
 function playErrorSound(){
-
-createBeep(
-420,
-.35,
-.18,
-"square"
-);
-
+createBeep(420,.35,.18,"square");
 }
-
-
 
 /* =========================================
    QR NORMALISE
 ========================================= */
 
 function cleanQR(value){
-
-return String(value||"")
-.trim()
-.toUpperCase()
-.replace(/\s+/g,"");
-
+return String(value||"").trim().toUpperCase().replace(/\s+/g,"");
 }
-
-
 
 /* =========================================
    FIND OFFICER
 ========================================= */
 
-function findEmployeeFromQR(
-decodedText
-){
+function findEmployeeFromQR(decodedText){
 
-const original=
-String(decodedText||"").trim();
+const original=String(decodedText||"").trim();
+if(!original)return null;
 
-if(!original)
-return null;
-
-const qr=
-cleanQR(original);
-
+const qr=cleanQR(original);
 
 /* JSON */
 
 try{
 
-const data=
-JSON.parse(original);
+const data=JSON.parse(original);
 
 if(data){
 
-const passID=
-cleanQR(
-data.passID||
-data.passId||
-data.pass||
-""
+const passID=cleanQR(
+data.passID||data.passId||data.pass||""
 );
 
 if(passID){
 
-const officer=
-employees.find(
-item=>
-cleanQR(item.passID)===passID
+const officer=employees.find(
+item=>cleanQR(item.passID)===passID
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 }
 
-
-const employeeID=
-cleanQR(
-data.employeeID||
-data.employeeId||
-data.id||
-""
+const employeeID=cleanQR(
+data.employeeID||data.employeeId||data.id||""
 );
 
 if(employeeID){
 
-const officer=
-employees.find(
-item=>
-cleanQR(item.employeeID)===employeeID
+const officer=employees.find(
+item=>cleanQR(item.employeeID)===employeeID
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 }
 
 }
 
 }catch(error){}
 
-
 /* EXACT PASS ID */
 
-let officer=
-employees.find(
-item=>
-qr===cleanQR(item.passID)
+let officer=employees.find(
+item=>qr===cleanQR(item.passID)
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 /* PASS ID PREFIX */
 
-let simplified=
-qr
+let simplified=qr
 .replace(/^PASS-ID[-_:]?/,"")
 .replace(/^PASSID[-_:]?/,"")
 .replace(/^PASS[-_:]?/,"")
 .replace(/^PRD[-_:]?/,"");
 
-
-officer=
-employees.find(
-item=>
-simplified===cleanQR(item.passID)
+officer=employees.find(
+item=>simplified===cleanQR(item.passID)
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 /* PASS ID CONTAINS */
 
-officer=
-employees.find(
-item=>{
+officer=employees.find(item=>{
 
-const pass=
-cleanQR(item.passID);
-
-return pass &&
-qr.includes(pass);
+const pass=cleanQR(item.passID);
+return pass&&qr.includes(pass);
 
 });
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 /* EXACT EMPLOYEE ID */
 
-officer=
-employees.find(
-item=>
-qr===cleanQR(item.employeeID)
+officer=employees.find(
+item=>qr===cleanQR(item.employeeID)
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 /* EMPLOYEE PREFIX */
 
-simplified=
-qr
+simplified=qr
 .replace(/^EMPLOYEE-ID[-_:]?/,"")
 .replace(/^EMPLOYEEID[-_:]?/,"")
 .replace(/^EMP[-_:]?/,"")
 .replace(/^ID[-_:]?/,"")
 .replace(/^PRD[-_:]?/,"");
 
-
-officer=
-employees.find(
-item=>
-simplified===cleanQR(item.employeeID)
+officer=employees.find(
+item=>simplified===cleanQR(item.employeeID)
 );
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 /* EMPLOYEE ID CONTAINS */
 
-officer=
-employees.find(
-item=>{
+officer=employees.find(item=>{
 
-const employeeID=
-cleanQR(item.employeeID);
-
-return employeeID &&
-qr.includes(employeeID);
+const employeeID=cleanQR(item.employeeID);
+return employeeID&&qr.includes(employeeID);
 
 });
 
-if(officer)
-return officer;
-
+if(officer)return officer;
 
 return null;
-
 }
-
-
 
 /* =========================================
    SHOW OFFICER
 ========================================= */
 
-function showOfficer(
-employee
-){
+function showOfficer(employee){
 
-document.getElementById(
-"officerCard"
-).style.display="block";
+document.getElementById("officerCard").style.display="block";
 
+document.getElementById("displayName").innerText=employee.name;
+document.getElementById("displayRank").innerText=employee.rank;
+document.getElementById("displayEmployeeID").innerText=employee.employeeID;
 
-document.getElementById(
-"displayName"
-).innerText=
-employee.name;
+document.getElementById("displayPassID").innerText=
+authorised?employee.passID:"*********";
 
-
-document.getElementById(
-"displayRank"
-).innerText=
-employee.rank;
-
-
-document.getElementById(
-"displayEmployeeID"
-).innerText=
-employee.employeeID;
-
-
-document.getElementById(
-"displayPassID"
-).innerText=
-authorised
-?employee.passID
-:"*********";
-
-
-document.getElementById(
-"displayExpiry"
-).innerText=
-employee.expiry;
-
+document.getElementById("displayExpiry").innerText=employee.expiry;
 }
-
-
 
 /* =========================================
    SCAN
 ========================================= */
 
-async function handleScan(
-decodedText
-){
+async function handleScan(decodedText){
 
-if(scanProcessing)
-return;
+if(scanProcessing)return;
 
 scanProcessing=true;
 
 try{
 
-const employee=
-findEmployeeFromQR(
-decodedText
-);
+const employee=findEmployeeFromQR(decodedText);
 
 if(!employee){
 
 playErrorSound();
 
-document.getElementById(
-"message"
-).innerText=
-"QR Code not recognised.";
-
+document.getElementById("message").innerText="QR Code not recognised.";
 return;
 
 }
 
-
-showOfficer(
-employee
-);
-
-await saveRecord(
-employee
-);
+showOfficer(employee);
+await saveRecord(employee);
 
 }finally{
 
-setTimeout(
-()=>{
+setTimeout(()=>{
 scanProcessing=false;
-},
-500
-);
+},500);
 
 }
 
 }
-
-
 
 /* =========================================
    WAIT FIREBASE
@@ -1362,399 +722,196 @@ scanProcessing=false;
 
 function waitForFirebase(){
 
-return new Promise(
-(resolve,reject)=>{
+return new Promise((resolve,reject)=>{
 
-if(
-firebaseReady &&
-auth &&
-auth.currentUser
-){
-
-resolve(
-auth.currentUser
-);
-
+if(firebaseReady&&auth&&auth.currentUser){
+resolve(auth.currentUser);
 return;
-
 }
-
 
 let attempts=0;
 
-
-const timer=
-setInterval(
-()=>{
+const timer=setInterval(()=>{
 
 attempts++;
 
-
-if(
-firebaseReady &&
-auth &&
-auth.currentUser
-){
-
+if(firebaseReady&&auth&&auth.currentUser){
 clearInterval(timer);
-
-resolve(
-auth.currentUser
-);
-
+resolve(auth.currentUser);
 return;
-
 }
-
 
 if(attempts>=100){
-
 clearInterval(timer);
-
-reject(
-new Error(
-"Firebase authentication timeout."
-)
-);
-
+reject(new Error("Firebase authentication timeout."));
 }
 
-},
-100
-);
+},100);
 
 });
 
 }
 
-
-
 /* =========================================
    SAVE RECORD
 ========================================= */
 
-async function saveRecord(
-employee
-){
+async function saveRecord(employee){
 
 if(!firebaseConfigured){
 
-document.getElementById(
-"message"
-).innerText=
-"Firebase Config not added yet.";
-
+document.getElementById("message").innerText="Firebase Config not added yet.";
 playErrorSound();
-
 return;
 
 }
-
 
 try{
 
 await waitForFirebase();
 
+const date=getSingaporeDate();
+const time=getSingaporeTime();
 
-const date=
-getSingaporeDate();
-
-const time=
-getSingaporeTime();
-
-
-const duplicate=
-allRecords.some(
-record=>
-String(record.employeeID)===
-String(employee.employeeID)&&
-String(record.date)===
-String(date)
+const duplicate=allRecords.some(record=>
+String(record.employeeID)===String(employee.employeeID)&&
+String(record.date)===String(date)
 );
-
 
 if(duplicate){
 
 playDuplicateSound();
 
-document.getElementById(
-"message"
-).innerText=
-employee.name+
-" already collected today. (2 beeps)";
+document.getElementById("message").innerText=
+employee.name+" already collected today. (2 beeps)";
 
 return;
 
 }
 
-
 const record={
 
-employeeID:
-employee.employeeID,
+employeeID:employee.employeeID,
+name:employee.name,
+rank:employee.rank,
+passID:employee.passID,
+expiry:employee.expiry,
+date:date,
+time:time,
+status:"VALID",
 
-name:
-employee.name,
-
-rank:
-employee.rank,
-
-passID:
-employee.passID,
-
-expiry:
-employee.expiry,
-
-date:
-date,
-
-time:
-time,
-
-status:
-"VALID",
-
-createdAt:
-firebase.firestore.FieldValue
-.serverTimestamp()
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 };
 
-
-await db
-.collection("prdRecords")
-.add(record);
-
+await db.collection("prdRecords").add(record);
 
 playSuccessSound();
 
-
-document.getElementById(
-"message"
-).innerText=
-employee.name+
-" PRD collected successfully. (1 beep)";
-
+document.getElementById("message").innerText=
+employee.name+" PRD collected successfully. (1 beep)";
 
 }catch(error){
 
-console.error(
-"FIRESTORE SAVE ERROR:",
-error
-);
+console.error("FIRESTORE SAVE ERROR:",error);
 
-
-document.getElementById(
-"message"
-).innerText=
-"Save failed: "+
-(error.code||"unknown error");
-
+document.getElementById("message").innerText=
+"Save failed: "+(error.code||"unknown error");
 
 playErrorSound();
 
 }
 
 }
-
-
 
 /* =========================================
    CAMERA
    ANDROID AUTO FOCUS
 ========================================= */
 
-
-/*
-   Get the actual camera video track
-*/
-
 function getCameraTrack(){
 
 try{
 
-const video=
-document.querySelector(
-"#reader video"
-);
+const video=document.querySelector("#reader video");
 
 if(!video){
-
-console.log(
-"Camera video element not found."
-);
-
+console.log("Camera video element not found.");
 return null;
-
 }
 
-
-const stream=
-video.srcObject;
+const stream=video.srcObject;
 
 if(!stream){
-
-console.log(
-"Camera stream not found."
-);
-
+console.log("Camera stream not found.");
 return null;
-
 }
 
+const tracks=stream.getVideoTracks();
 
-const tracks=
-stream.getVideoTracks();
-
-
-if(
-!tracks ||
-tracks.length===0
-){
-
-console.log(
-"No video track found."
-);
-
+if(!tracks||tracks.length===0){
+console.log("No video track found.");
 return null;
-
 }
-
 
 return tracks[0];
 
-
 }catch(error){
 
-console.log(
-"Unable to get camera track:",
-error
-);
-
+console.log("Unable to get camera track:",error);
 return null;
 
 }
 
 }
-
-
-
-/*
-   Apply continuous autofocus
-*/
 
 async function applyAutoFocus(){
 
 try{
 
-if(!cameraTrack){
+if(!cameraTrack)return;
 
-return;
-
-}
-
-
-const capabilities=
-cameraTrack.getCapabilities
+const capabilities=cameraTrack.getCapabilities
 ?cameraTrack.getCapabilities()
 :null;
 
-
-console.log(
-"Camera capabilities:",
-capabilities
-);
-
+console.log("Camera capabilities:",capabilities);
 
 if(
-capabilities &&
-capabilities.focusMode &&
-Array.isArray(
-capabilities.focusMode
-)
+capabilities&&
+capabilities.focusMode&&
+Array.isArray(capabilities.focusMode)
 ){
 
-console.log(
-"Supported focus modes:",
-capabilities.focusMode
-);
-
-
-/*
-   Prefer continuous autofocus
-*/
-
-if(
-capabilities.focusMode
-.includes("continuous")
-){
+if(capabilities.focusMode.includes("continuous")){
 
 try{
 
 await cameraTrack.applyConstraints({
-
-advanced:[
-{
-focusMode:
-"continuous"
-}
-]
-
+advanced:[{focusMode:"continuous"}]
 });
 
-
-console.log(
-"Continuous autofocus enabled."
-);
-
+console.log("Continuous autofocus enabled.");
 return;
 
 }catch(error){
-
-console.log(
-"Continuous focus failed:",
-error
-);
-
+console.log("Continuous focus failed:",error);
 }
 
 }
 
-
-/*
-   Fallback
-*/
-
-if(
-capabilities.focusMode
-.includes("single-shot")
-){
+if(capabilities.focusMode.includes("single-shot")){
 
 try{
 
 await cameraTrack.applyConstraints({
-
-advanced:[
-{
-focusMode:
-"single-shot"
-}
-]
-
+advanced:[{focusMode:"single-shot"}]
 });
 
-
-console.log(
-"Single-shot autofocus enabled."
-);
+console.log("Single-shot autofocus enabled.");
 
 }catch(error){
-
-console.log(
-"Single-shot focus failed:",
-error
-);
-
+console.log("Single-shot focus failed:",error);
 }
 
 }
@@ -1763,283 +920,137 @@ error
 
 }catch(error){
 
-console.log(
-"Autofocus not available:",
-error
-);
+console.log("Autofocus not available:",error);
 
 }
 
 }
-
-
-
-/*
-   Keep autofocus active
-*/
 
 function startFocusMonitor(){
 
 stopFocusMonitor();
 
+focusTimer=setInterval(async function(){
 
-focusTimer=
-setInterval(
-async function(){
-
-if(
-scannerRunning &&
-cameraTrack
-){
-
+if(scannerRunning&&cameraTrack){
 await applyAutoFocus();
-
 }
 
-},
-3000
-);
+},3000);
 
 }
-
-
-
-/*
-   Stop autofocus monitor
-*/
 
 function stopFocusMonitor(){
 
 if(focusTimer){
-
-clearInterval(
-focusTimer
-);
-
+clearInterval(focusTimer);
 focusTimer=null;
-
 }
 
 }
 
-
-
-/*
-   Start camera
-*/
+/* =========================================
+   START CAMERA
+========================================= */
 
 async function startCamera(){
 
-if(scannerRunning){
+if(scannerRunning)return;
 
-return;
+document.getElementById("startCameraArea").style.display="none";
+document.getElementById("reader").style.display="block";
 
-}
+document.getElementById("message").innerText="Starting camera...";
 
-
-document.getElementById(
-"startCameraArea"
-).style.display="none";
-
-
-document.getElementById(
-"reader"
-).style.display="block";
-
-
-document.getElementById(
-"message"
-).innerText=
-"Starting camera...";
-
-
-scanner=
-new Html5Qrcode(
-"reader"
-);
-
+scanner=new Html5Qrcode("reader");
 
 try{
 
-
-/*
-   First attempt:
-   Android rear camera
-*/
-
 await scanner.start(
 
-{
-facingMode:{
-exact:"environment"
-}
-},
+{facingMode:{exact:"environment"}},
 
 {
 fps:5,
-
 qrbox:250,
-
 aspectRatio:1.7777778
-
 },
 
 decodedText=>{
-
-handleScan(
-decodedText
-);
-
+handleScan(decodedText);
 },
 
-errorMessage=>{
-
-}
+errorMessage=>{}
 
 );
-
 
 scannerRunning=true;
 
+setTimeout(async function(){
 
-/*
-   Wait for actual video stream
-*/
-
-setTimeout(
-async function(){
-
-cameraTrack=
-getCameraTrack();
-
+cameraTrack=getCameraTrack();
 
 if(cameraTrack){
-
-console.log(
-"Camera track detected."
-);
-
+console.log("Camera track detected.");
 await applyAutoFocus();
-
 startFocusMonitor();
-
 }
 
-},
-800
-);
+},800);
 
-
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Camera active. Scan PRD Card.";
-
 
 }catch(error){
 
-console.error(
-"Camera error:",
-error
-);
-
-
-/*
-   Fallback:
-   normal environment camera
-*/
+console.error("Camera error:",error);
 
 try{
 
-scanner=
-new Html5Qrcode(
-"reader"
-);
-
+scanner=new Html5Qrcode("reader");
 
 await scanner.start(
 
-{
-facingMode:
-"environment"
-},
+{facingMode:"environment"},
 
 {
 fps:5,
-
 qrbox:250,
-
 aspectRatio:1.7777778
-
 },
 
 decodedText=>{
-
-handleScan(
-decodedText
-);
-
+handleScan(decodedText);
 },
 
-errorMessage=>{
-
-}
+errorMessage=>{}
 
 );
-
 
 scannerRunning=true;
 
+setTimeout(async function(){
 
-setTimeout(
-async function(){
-
-cameraTrack=
-getCameraTrack();
-
+cameraTrack=getCameraTrack();
 
 if(cameraTrack){
-
 await applyAutoFocus();
-
 startFocusMonitor();
-
 }
 
-},
-800
-);
+},800);
 
-
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Camera active. Scan PRD Card.";
 
+}catch(fallbackError){
 
-}catch(
-fallbackError
-){
+console.error("Camera fallback error:",fallbackError);
 
-console.error(
-"Camera fallback error:",
-fallbackError
-);
+document.getElementById("reader").style.display="none";
+document.getElementById("startCameraArea").style.display="block";
 
-
-document.getElementById(
-"reader"
-).style.display="none";
-
-
-document.getElementById(
-"startCameraArea"
-).style.display="block";
-
-
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Unable to start camera.";
 
 }
@@ -2048,24 +1059,19 @@ document.getElementById(
 
 }
 
-
-
 /* =========================================
    FIREBASE AUTH
 ========================================= */
 
 if(firebaseConfigured){
 
-auth.onAuthStateChanged(
-user=>{
+auth.onAuthStateChanged(user=>{
 
 if(user){
 
 firebaseReady=true;
 
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Database connected. Ready for PRD scan.";
 
 startRealtimeRecords();
@@ -2074,41 +1080,30 @@ startRealtimeRecords();
 
 firebaseReady=false;
 
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Connecting to PRD database...";
 
 }
 
 });
 
-
-auth.signInAnonymously()
-.catch(error=>{
+auth.signInAnonymously().catch(error=>{
 
 console.error(error);
 
 firebaseReady=false;
 
-document.getElementById(
-"message"
-).innerText=
-"Database connection failed: "+
-(error.code||"unknown error");
+document.getElementById("message").innerText=
+"Database connection failed: "+(error.code||"unknown error");
 
 });
 
 }else{
 
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "New Firebase Config required.";
 
 }
-
-
 
 /* =========================================
    REALTIME RECORDS
@@ -2116,78 +1111,53 @@ document.getElementById(
 
 function startRealtimeRecords(){
 
-if(realtimeStarted)
-return;
+if(realtimeStarted)return;
 
 realtimeStarted=true;
 
-
-db.collection("prdRecords")
-.onSnapshot(
+db.collection("prdRecords").onSnapshot(
 
 snapshot=>{
 
 allRecords=[];
 
-
-snapshot.forEach(
-doc=>{
+snapshot.forEach(doc=>{
 
 allRecords.push({
-
 id:doc.id,
-
 ...doc.data()
-
 });
 
 });
 
+allRecords.sort((a,b)=>{
 
-allRecords.sort(
-(a,b)=>{
+const aTime=a.createdAt&&a.createdAt.toMillis
+?a.createdAt.toMillis():0;
 
-const aTime=
-a.createdAt &&
-a.createdAt.toMillis
-?a.createdAt.toMillis()
-:0;
-
-
-const bTime=
-b.createdAt &&
-b.createdAt.toMillis
-?b.createdAt.toMillis()
-:0;
-
+const bTime=b.createdAt&&b.createdAt.toMillis
+?b.createdAt.toMillis():0;
 
 return bTime-aTime;
 
 });
 
-
 renderRecords();
 
 },
-
 
 error=>{
 
 console.error(error);
 
-document.getElementById(
-"message"
-).innerText=
-"Database error: "+
-(error.code||"unknown error");
+document.getElementById("message").innerText=
+"Database error: "+(error.code||"unknown error");
 
 }
 
 );
 
 }
-
-
 
 /* =========================================
    RENDER RECORDS
@@ -2195,151 +1165,76 @@ document.getElementById(
 
 function renderRecords(){
 
-const selectedDate=
-document.getElementById(
-"dateFilter"
-).value;
+const selectedDate=document.getElementById("dateFilter").value;
 
+const search=document.getElementById("searchInput")
+.value.trim().toLowerCase();
 
-const search=
-document.getElementById(
-"searchInput"
-).value
-.trim()
-.toLowerCase();
-
-
-const tbody=
-document.getElementById(
-"recordTableBody"
-);
-
-
-const empty=
-document.getElementById(
-"emptyMessage"
-);
-
+const tbody=document.getElementById("recordTableBody");
+const empty=document.getElementById("emptyMessage");
 
 tbody.innerHTML="";
 
+const filtered=allRecords.filter(record=>{
 
-const filtered=
-allRecords.filter(
-record=>{
-
-if(
-String(record.date)!==
-String(selectedDate)
-)
+if(String(record.date)!==String(selectedDate))
 return false;
 
+if(!search)return true;
 
-if(!search)
-return true;
+const name=String(record.name||"").toLowerCase();
+const id=String(record.employeeID||"").toLowerCase();
 
-
-const name=
-String(record.name||"")
-.toLowerCase();
-
-
-const id=
-String(record.employeeID||"")
-.toLowerCase();
-
-
-return(
-name.includes(search)||
-id.includes(search)
-);
+return name.includes(search)||id.includes(search);
 
 });
-
 
 if(filtered.length===0){
 
 empty.style.display="block";
-
 return;
 
 }
 
-
 empty.style.display="none";
 
+filtered.forEach((record,index)=>{
 
-filtered.forEach(
-(record,index)=>{
-
-const employee=
-employees.find(
-item=>
-String(item.employeeID)===
-String(record.employeeID)
+const employee=employees.find(item=>
+String(item.employeeID)===String(record.employeeID)
 );
 
+const passID=record.passID||(employee?employee.passID:"");
 
-const passID=
-record.passID||
-(employee?
-employee.passID:"");
+const displayPassID=authorised?passID:"*********";
 
+const row=document.createElement("tr");
 
-const displayPassID=
-authorised
-?passID
-:"*********";
+const status=String(record.status||"").toUpperCase();
 
-
-const row=
-document.createElement("tr");
-
-
-const status=
-String(
-record.status||""
-).toUpperCase();
-
-
-const statusClass=
-status==="EXPIRED"
+const statusClass=status==="EXPIRED"
 ?"status-expired"
 :"status-valid";
-
 
 row.innerHTML=`
 
 <td>${index+1}</td>
-
 <td>${escapeHTML(record.name)}</td>
-
 <td>${escapeHTML(record.rank)}</td>
-
 <td>${escapeHTML(record.employeeID)}</td>
-
 <td>${escapeHTML(displayPassID)}</td>
-
 <td>${escapeHTML(record.expiry)}</td>
-
 <td>${escapeHTML(record.date)}</td>
-
 <td>${escapeHTML(record.time)}</td>
-
-<td class="${statusClass}">
-${escapeHTML(record.status)}
-</td>
+<td class="${statusClass}">${escapeHTML(record.status)}</td>
 
 `;
-
 
 tbody.appendChild(row);
 
 });
 
 }
-
-
 
 /* =========================================
    ESCAPE HTML
@@ -2349,34 +1244,13 @@ function escapeHTML(value){
 
 return String(value??"")
 
-.replace(
-/&/g,
-"&amp;"
-)
-
-.replace(
-/</g,
-"&lt;"
-)
-
-.replace(
-/>/g,
-"&gt;"
-)
-
-.replace(
-/"/g,
-"&quot;"
-)
-
-.replace(
-/'/g,
-"&#039;"
-);
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
 
 }
-
-
 
 /* =========================================
    AUTHORISED ACCESS
@@ -2385,58 +1259,32 @@ return String(value??"")
 
 function authorisedAccess(){
 
-const password=
-prompt(
-"Enter Authorised Access Password:"
-);
+const password=prompt("Enter Authorised Access Password:");
 
-
-if(password===null)
-return;
-
+if(password===null)return;
 
 if(password==="SDU1234"){
 
 authorised=true;
 
-
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "Authorised Access enabled.";
-
 
 renderRecords();
 
+const name=document.getElementById("displayName").innerText;
 
-const name=
-document.getElementById(
-"displayName"
-).innerText;
+const employee=employees.find(item=>item.name===name);
 
-
-const employee=
-employees.find(
-item=>
-item.name===name
-);
-
-
-if(employee)
-showOfficer(employee);
-
+if(employee)showOfficer(employee);
 
 }else{
 
-alert(
-"Incorrect password."
-);
+alert("Incorrect password.");
 
 }
 
 }
-
-
 
 /* =========================================
    CLEAR ALL RECORDS
@@ -2447,170 +1295,354 @@ async function clearAllRecords(){
 
 if(!firebaseConfigured){
 
-alert(
-"New Firebase Config has not been added."
-);
-
+alert("New Firebase Config has not been added.");
 return;
 
 }
 
+const password=prompt("Enter Clear All Records Password:");
 
-const password=
-prompt(
-"Enter Clear All Records Password:"
-);
-
-
-if(password===null)
-return;
-
+if(password===null)return;
 
 if(password!=="SDU1234"){
 
-alert(
-"Incorrect password."
-);
-
+alert("Incorrect password.");
 return;
 
 }
 
-
-const confirmClear=
-confirm(
+const confirmClear=confirm(
 "Are you sure you want to permanently delete ALL PRD records?"
 );
 
-
-if(!confirmClear)
-return;
-
+if(!confirmClear)return;
 
 try{
 
 await waitForFirebase();
 
-
-const snapshot=
-await db
-.collection("prdRecords")
-.get();
-
+const snapshot=await db.collection("prdRecords").get();
 
 if(snapshot.empty){
 
-alert(
-"No records to clear."
-);
-
+alert("No records to clear.");
 return;
 
 }
 
+const batch=db.batch();
 
-const batch=
-db.batch();
-
-
-snapshot.forEach(
-doc=>{
-
-batch.delete(
-doc.ref
-);
-
+snapshot.forEach(doc=>{
+batch.delete(doc.ref);
 });
-
 
 await batch.commit();
 
-
-alert(
-"All PRD records have been cleared."
-);
-
+alert("All PRD records have been cleared.");
 
 }catch(error){
 
 console.error(error);
 
-
 alert(
-"Unable to clear records: "+
-(error.code||"unknown error")
+"Unable to clear records: "+(error.code||"unknown error")
 );
 
 }
 
 }
 
+/* =========================================
+   SAVE HD IMAGE
+   DAILY COLLECTION LIST
+   HIGH RESOLUTION PNG
+========================================= */
 
+async function saveHDImage(){
+
+if(typeof html2canvas==="undefined"){
+
+alert("Image library not loaded. Please refresh the page.");
+return;
+
+}
+
+const selectedDate=document.getElementById("dateFilter").value;
+
+if(!selectedDate){
+
+alert("Please select a date.");
+return;
+
+}
+
+const search=document.getElementById("searchInput")
+.value.trim().toLowerCase();
+
+const filtered=allRecords.filter(record=>{
+
+if(String(record.date)!==String(selectedDate))
+return false;
+
+if(!search)return true;
+
+const name=String(record.name||"").toLowerCase();
+const id=String(record.employeeID||"").toLowerCase();
+
+return name.includes(search)||id.includes(search);
+
+});
+
+if(filtered.length===0){
+
+alert("No PRD collection records to save.");
+return;
+
+}
+
+const button=document.getElementById("saveImageButton");
+
+const originalText=button.innerText;
+
+button.disabled=true;
+button.innerText="Preparing HD Image...";
+
+let captureArea=null;
+
+try{
+
+captureArea=document.createElement("div");
+
+captureArea.style.cssText=`
+position:fixed;
+left:-15000px;
+top:0;
+width:1400px;
+padding:40px;
+background:#FFFFFF;
+color:#37474F;
+font-family:Arial,Helvetica,sans-serif;
+box-sizing:border-box;
+`;
+
+const formattedDate=selectedDate.split("-").reverse().join("/");
+
+const rows=filtered.map((record,index)=>{
+
+const passID=authorised
+?(record.passID||"")
+:"*********";
+
+const status=String(record.status||"").toUpperCase();
+
+const statusColor=status==="EXPIRED"
+?"#B3261E"
+:"#00796B";
+
+return `
+<tr>
+<td>${index+1}</td>
+<td>${escapeHTML(record.name)}</td>
+<td>${escapeHTML(record.rank)}</td>
+<td>${escapeHTML(record.employeeID)}</td>
+<td>${escapeHTML(passID)}</td>
+<td>${escapeHTML(record.expiry)}</td>
+<td>${escapeHTML(record.date)}</td>
+<td>${escapeHTML(record.time)}</td>
+<td style="color:${statusColor};font-weight:bold">
+${escapeHTML(record.status)}
+</td>
+</tr>
+`;
+
+}).join("");
+
+captureArea.innerHTML=`
+
+<div style="
+background:#00796B;
+color:white;
+padding:30px;
+border-radius:16px;
+text-align:center;
+margin-bottom:25px;
+">
+
+<h1 style="margin:0;font-size:30px">
+Airside PRD Daily Reader
+</h1>
+
+<p style="margin:12px 0 0;font-size:18px">
+Daily PRD Card Collection
+</p>
+
+</div>
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+font-size:18px;
+color:#00695C;
+font-weight:bold;
+">
+
+<div>Collection Date: ${formattedDate}</div>
+<div>Total Records: ${filtered.length}</div>
+
+</div>
+
+<table style="
+width:100%;
+border-collapse:collapse;
+table-layout:auto;
+background:white;
+">
+
+<thead>
+<tr style="background:#00796B;color:white">
+<th style="padding:14px 8px;font-size:13px">No.</th>
+<th style="padding:14px 8px;font-size:13px">Name</th>
+<th style="padding:14px 8px;font-size:13px">Rank</th>
+<th style="padding:14px 8px;font-size:13px">Employee ID</th>
+<th style="padding:14px 8px;font-size:13px">Pass ID</th>
+<th style="padding:14px 8px;font-size:13px">PRD Expiry</th>
+<th style="padding:14px 8px;font-size:13px">Date</th>
+<th style="padding:14px 8px;font-size:13px">Time</th>
+<th style="padding:14px 8px;font-size:13px">Status</th>
+</tr>
+</thead>
+
+<tbody>${rows}</tbody>
+
+</table>
+
+<div style="
+margin-top:25px;
+padding:15px;
+text-align:center;
+color:#78909C;
+font-size:13px;
+border-top:1px solid #B2DFDB;
+">
+Internal PRD Collection System | Version 2.1
+</div>
+
+`;
+
+captureArea.querySelectorAll("td").forEach(td=>{
+
+td.style.cssText+=`
+padding:12px 8px;
+font-size:12px;
+border-bottom:1px solid #E0F2F1;
+color:#37474F;
+white-space:nowrap;
+`;
+
+});
+
+document.body.appendChild(captureArea);
+
+await new Promise(resolve=>setTimeout(resolve,300));
+
+const canvas=await html2canvas(captureArea,{
+
+scale:3,
+backgroundColor:"#FFFFFF",
+useCORS:true,
+logging:false,
+width:1400,
+windowWidth:1400,
+scrollX:0,
+scrollY:0
+
+});
+
+const blob=await new Promise(resolve=>{
+canvas.toBlob(resolve,"image/png");
+});
+
+if(!blob){
+
+throw new Error("Unable to generate PNG image.");
+
+}
+
+const imageURL=URL.createObjectURL(blob);
+
+const link=document.createElement("a");
+
+link.href=imageURL;
+
+link.download="PRD_Collection_"+selectedDate+".png";
+
+document.body.appendChild(link);
+
+link.click();
+
+link.remove();
+
+setTimeout(()=>{
+URL.revokeObjectURL(imageURL);
+},60000);
+
+document.getElementById("message").innerText=
+"HD image saved successfully. "+filtered.length+" records included.";
+
+}catch(error){
+
+console.error("HD Image Error:",error);
+
+alert("Unable to save HD image: "+error.message);
+
+}finally{
+
+if(captureArea&&captureArea.parentNode){
+captureArea.remove();
+}
+
+button.disabled=false;
+button.innerText=originalText;
+
+}
+
+}
 
 /* =========================================
    NEW DAY
 ========================================= */
 
-let lastSingaporeDate=
-getSingaporeDate();
+let lastSingaporeDate=getSingaporeDate();
 
+setInterval(()=>{
 
-setInterval(
-()=>{
+const currentDate=getSingaporeDate();
 
-const currentDate=
-getSingaporeDate();
+if(currentDate!==lastSingaporeDate){
 
+lastSingaporeDate=currentDate;
 
-if(
-currentDate!==
-lastSingaporeDate
-){
-
-lastSingaporeDate=
-currentDate;
-
-
-document.getElementById(
-"dateFilter"
-).value=
-currentDate;
-
-
-document.getElementById(
-"searchInput"
-).value="";
-
-
-document.getElementById(
-"officerCard"
-).style.display="none";
-
+document.getElementById("dateFilter").value=currentDate;
+document.getElementById("searchInput").value="";
+document.getElementById("officerCard").style.display="none";
 
 renderRecords();
 
-
-document.getElementById(
-"message"
-).innerText=
+document.getElementById("message").innerText=
 "New day detected. Ready for today's PRD collection.";
 
 }
 
-},
-30000
-);
-
-
+},30000);
 
 /* =========================================
    START
 ========================================= */
 
 setToday();
-
 renderRecords();
-
 
 </script>
 
